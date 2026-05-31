@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小智的平移迷宫互动游戏</title>
+<style>
+:root{--b:#1188f2;--d:#0754b8;--g:#28b95f;--o:#ff8a1d;--r:#ef3c34;--y:#ffd758;--ink:#123d66}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 45%,#fff7b8,transparent 35%),linear-gradient(#0aa7f5,#a9efff 47%,#fff7c8 80%,#eaf8ff);min-height:100vh}
+body:before{content:"";position:fixed;left:0;right:0;bottom:0;height:32vh;background:repeating-linear-gradient(90deg,#5bbdf244 0 2px,transparent 2px 78px),repeating-linear-gradient(0deg,#5bbdf233 0 2px,transparent 2px 78px);transform:perspective(700px) rotateX(58deg);transform-origin:bottom;pointer-events:none}
+.wrap{width:min(1380px,96vw);margin:20px auto;position:relative}.top{display:flex;gap:12px;align-items:center;justify-content:space-between}.title{background:#ffffffe6;border:4px solid #6cc9ff;border-radius:28px;padding:16px 24px;box-shadow:0 14px 32px #136bb433}.title h1{margin:0;font-size:48px;color:var(--b);text-shadow:0 3px #fff}.title p{margin:6px 0 0;font-size:18px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}button{border:0;border-radius:15px;padding:11px 16px;font-weight:900;color:#fff;background:linear-gradient(#35b9ff,#0872df);box-shadow:0 5px 0 #0754b8;cursor:pointer}button:hover{filter:saturate(1.1);transform:translateY(-1px)}.green{background:linear-gradient(#54df83,#18a849);box-shadow:0 5px 0 #0d7d34}.orange{background:linear-gradient(#ffbd3a,#ff7e14);box-shadow:0 5px 0 #bc5a04}.ghost{background:#fff;color:#126bd1;border:2px solid #92d8ff;box-shadow:0 5px 0 #b5e6ff}
+.main{display:grid;grid-template-columns:270px 1fr;gap:16px;margin-top:16px}.side{background:#ffffffcc;border:3px solid #88d6ff;border-radius:28px;padding:14px;box-shadow:0 14px 32px #136bb433;align-self:start;position:sticky;top:12px}.robot{width:132px;height:168px;margin:auto;position:relative}.head{position:absolute;left:17px;top:14px;width:98px;height:76px;border:5px solid #2296e8;border-radius:38px;background:linear-gradient(#fff,#dcf5ff)}.face{position:absolute;left:30px;top:31px;width:72px;height:42px;border-radius:20px;background:#06253f}.face:before,.face:after{content:"";position:absolute;top:12px;width:13px;height:15px;border-bottom:4px solid #24e8ff;border-radius:50%}.face:before{left:15px}.face:after{right:15px}.body{position:absolute;left:37px;top:89px;width:60px;height:63px;border:5px solid #2296e8;border-radius:25px;background:#fff}.body:after{content:"⌁";position:absolute;left:16px;top:12px;font-size:30px;color:#1687e8}.ant{position:absolute;left:62px;top:0;width:9px;height:18px;background:#1687e8}.ant:before{content:"";position:absolute;left:-6px;top:-11px;width:21px;height:21px;border-radius:50%;background:#6ed9ff;border:3px solid #1687e8}.arm{position:absolute;top:96px;width:16px;height:54px;border:4px solid #2296e8;border-radius:12px;background:#fff}.a1{left:18px;transform:rotate(28deg)}.a2{right:18px;transform:rotate(-38deg)}.leg{position:absolute;top:145px;width:20px;height:28px;border:4px solid #2296e8;border-radius:10px;background:#fff}.l1{left:46px}.l2{right:46px}
+.say{background:#fff;border:3px solid #1687e8;border-radius:18px;padding:11px;margin:10px 0;font-weight:900;line-height:1.5;color:#0754b8}.nav{display:flex;flex-direction:column;gap:8px}.nav button{text-align:left;font-size:14px;padding:9px 10px;background:#fff;color:#126bd1;border:2px solid #9bdcff;box-shadow:none}.nav button.on{background:linear-gradient(#35b9ff,#0872df);color:#fff;box-shadow:0 4px 0 #0754b8}
+.stage{background:#ffffffb8;border:4px solid #fff;border-radius:32px;box-shadow:0 14px 32px #136bb433;min-height:720px;overflow:hidden}.scene{display:none;padding:24px;min-height:720px}.scene.on{display:block}.h{display:inline-block;background:linear-gradient(#fffdf4,#fff0c3);border:4px solid #48afff;border-radius:24px;padding:12px 24px;margin:0 0 16px;font-size:34px;color:#0869cf;text-shadow:0 2px #fff}.h b{color:var(--o)}.card{background:#ffffffea;border:3px solid #8bd3ff;border-radius:24px;padding:16px;box-shadow:0 10px 22px #126bb222}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ks{font-family:"FangSong","仿宋",serif;font-size:22px;line-height:1.75}.fb{min-height:52px;margin-top:12px;background:#fffdf4;border:2px dashed #ffbd3a;border-radius:16px;padding:12px;font-weight:900}.ok{color:var(--g)}.bad{color:var(--r)}.hot{color:var(--o)}
+.area{position:relative;height:360px;border:3px solid #9bdcff;border-radius:24px;overflow:hidden;background:linear-gradient(#ffffff99,#ffffff77),repeating-linear-gradient(90deg,#2496f033 0 2px,transparent 2px 54px),repeating-linear-gradient(0deg,#2496f033 0 2px,transparent 2px 54px)}.sq{position:absolute;width:70px;height:70px;border-radius:12px;background:#138cff;border:4px solid #0754b8;box-shadow:0 8px 18px #126bb233;transition:.7s}.target{background:#ef3c34;border-color:#b81818}.ghostsq{background:#138cff33;border:4px dashed #138cff}.arrow{position:absolute;height:8px;border-radius:8px;background:repeating-linear-gradient(90deg,#1687e8 0 14px,transparent 14px 24px)}.arrow:after{content:"";position:absolute;right:-24px;top:-12px;border-top:16px solid transparent;border-bottom:16px solid transparent;border-left:28px solid #1687e8}.tag{display:inline-block;padding:7px 12px;border-radius:999px;background:#eaf8ff;border:2px solid #8bd3ff;color:#0869cf;font-weight:900}
+.life{height:210px;border-radius:20px;background:#eefbff;border:3px solid #8bd3ff;position:relative;overflow:hidden}.elev:before{content:"";position:absolute;left:62px;top:42px;width:80px;height:130px;border:6px solid #1d78b6;border-radius:12px;background:linear-gradient(90deg,#2f86bd,#b9f1ff,#2f86bd)}.boy{position:absolute;left:86px;top:104px;width:34px;height:56px;border-radius:18px 18px 8px 8px;background:#ffd758;border:3px solid #d47b00;transition:.8s}.boy:before{content:"";position:absolute;left:6px;top:-25px;width:23px;height:23px;border-radius:50%;background:#ffd1a0;border:2px solid #935627}.slide:before{content:"";position:absolute;left:38px;top:55px;width:122px;height:110px;border-bottom:28px solid #ffc43b;border-left:22px solid transparent;transform:skew(-21deg);border-radius:14px}.kid{position:absolute;left:106px;top:70px;width:34px;height:52px;border-radius:18px 18px 8px 8px;background:#ffbd3a;border:3px solid #d47b00;transition:.8s}.trait{height:220px;position:relative}.rect,.rect0{position:absolute;left:80px;top:75px;width:130px;height:72px;border-radius:12px}.rect0{border:4px dashed #1687e866}.rect{background:#35a8ff;border:4px solid #0754b8;transition:.55s}
+.icon{width:110px;height:80px;position:relative}.window:before{content:"";position:absolute;left:8px;top:16px;width:94px;height:58px;border:5px solid #6292b4;background:#d8f6ff}.drawer:before{content:"";position:absolute;left:7px;top:20px;width:85px;height:52px;border:5px solid #85501f;border-radius:8px;background:#c98743}.drawer:after{content:"";position:absolute;left:56px;top:35px;width:58px;height:32px;border:4px solid #85501f;border-radius:6px;background:#e6a75b}.train:before{content:"";position:absolute;left:8px;top:35px;width:96px;height:36px;background:linear-gradient(90deg,#1687e8,#ffbd3a,#28b95f);border:4px solid #0754b8;border-radius:18px 18px 8px 8px}.flag:before{content:"";position:absolute;left:52px;top:10px;width:6px;height:66px;background:#777}.flag:after{content:"";position:absolute;left:58px;top:17px;width:50px;height:32px;background:#e8342f;border-radius:4px 16px 16px 4px}.windmill:after{content:"✦";position:absolute;left:20px;top:-8px;font-size:76px;color:#ff9a22;animation:spin 3s linear infinite}.carousel:before{content:"♞ ♞";position:absolute;left:16px;top:16px;font-size:34px;color:#ef3c34;animation:spin 4s linear infinite}.carousel:after{content:"";position:absolute;left:15px;top:50px;width:88px;height:26px;border-radius:50%;background:#ffbd3a;border:4px solid #d47b00}@keyframes spin{to{transform:rotate(360deg)}}.jcard{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:3px solid #9bdcff;border-radius:20px;padding:12px}
+.board{--c:56px;position:relative;width:calc(var(--c)*10);height:calc(var(--c)*7);margin:auto;border:4px solid #1687e8;border-radius:20px;background:linear-gradient(#ffffffcc,#ffffff99),repeating-linear-gradient(90deg,#2496f044 0 2px,transparent 2px var(--c)),repeating-linear-gradient(0deg,#2496f044 0 2px,transparent 2px var(--c))}.piece,.tar{position:absolute;width:42px;height:42px;border-radius:8px;background:#111;transition:.25s}.tar{background:#ef3c34}.mv{display:flex;gap:8px;justify-content:center;margin-top:12px}.mv button{font-size:20px}
+.housegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.house{height:145px;border:3px solid #9bdcff;border-radius:20px;background:#fff;position:relative;cursor:pointer}.house:before{content:"";position:absolute;left:calc(50% - 42px);bottom:25px;width:84px;height:58px;background:#fff2c8;border:4px solid #c57b28;border-radius:8px}.house:after{content:"";position:absolute;left:calc(50% - 50px);bottom:78px;width:100px;height:55px;background:var(--roof);clip-path:polygon(50% 0,100% 100%,0 100%)}.num{position:absolute;left:12px;top:10px;background:#1687e8;color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:900}.door{position:absolute;left:calc(50% - 12px);bottom:25px;width:24px;height:36px;background:#d47b00;border:3px solid #85501f;border-radius:12px 12px 4px 4px}.sel{outline:6px solid #28b95f66}.wrong{outline:6px solid #ef3c3466}.rot90{transform:rotate(90deg)}.rot180{transform:rotate(180deg)}
+.maze{--m:46px;position:relative;width:calc(var(--m)*12);height:calc(var(--m)*8);margin:auto;border:4px solid #1687e8;border-radius:20px;background:linear-gradient(#27b7f055,#ffffff55),repeating-linear-gradient(90deg,#ffffffcc 0 2px,transparent 2px var(--m)),repeating-linear-gradient(0deg,#ffffffcc 0 2px,transparent 2px var(--m));overflow:hidden}.wall{position:absolute;background:#fff;border:2px solid #b7eaff;border-radius:8px}.mp{position:absolute;width:36px;height:36px;border-radius:9px;background:#15a8ff;border:4px solid #0754b8;transition:.25s}.star{position:absolute;font-size:38px}.dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#ffd758;box-shadow:0 0 12px #ffd758}
+.build{height:410px;position:relative;border:3px solid #9bdcff;border-radius:24px;background:linear-gradient(#b6ecff,#fff1b8 72%,#e8f4ff);overflow:hidden}.rail{position:absolute;left:90px;right:90px;bottom:92px;height:10px;background:#637d94;border-radius:8px}.bld{position:absolute;left:110px;bottom:108px;width:180px;height:140px;transition:left 1.8s}.bld:before{content:"";position:absolute;left:25px;bottom:0;width:130px;height:90px;background:#fff1d2;border:5px solid #9e6a36;border-radius:8px}.bld:after{content:"";position:absolute;left:0;bottom:84px;width:180px;height:58px;background:#164a78;clip-path:polygon(50% 0,100% 100%,0 100%)}.p{position:absolute;bottom:0;width:12px;height:82px;background:#c88746}.p1{left:48px}.p2{left:84px}.p3{left:120px}.bld.ghost{opacity:.24;filter:sepia(1) hue-rotate(160deg)}.ruler{position:absolute;left:150px;right:150px;bottom:28px;background:#fff;border:3px solid #1687e8;border-radius:22px;text-align:center;font-size:28px;font-weight:900;padding:6px;color:#0869cf}
+.blank{display:inline-block;min-width:90px;border-bottom:4px solid #1687e8;text-align:center;color:#ff7e14;font-weight:900}.tm{position:fixed;right:20px;bottom:16px;background:#fff;border:3px solid #8bd3ff;border-radius:18px;padding:8px 12px;box-shadow:0 10px 24px #126bb233;font-weight:900;color:#0869cf;z-index:3}
+@media(max-width:980px){.main{grid-template-columns:1fr}.side{position:relative}.grid2,.grid3{grid-template-columns:1fr}.board{--c:40px}.maze{--m:33px}.nav{display:grid;grid-template-columns:1fr 1fr}}
+
+/* v2升级：第二关更像真实电梯与滑梯 */
+.life{height:230px;background:linear-gradient(#e0f9ff,#f5fff0 70%,#dff6ff)}
+.life:after{content:"";position:absolute;left:0;right:0;bottom:0;height:48px;background:linear-gradient(#8ee29a,#51c96b);opacity:.5}
+.elev:before{left:46px!important;top:18px!important;width:126px!important;height:180px!important;border:7px solid #87a9bd!important;border-radius:18px!important;background:linear-gradient(#f8feff,#d9eef8)!important;box-shadow:inset 0 0 0 8px #eef9ff,0 10px 18px #126bb222!important}
+.elev .shaft{position:absolute;left:77px;top:43px;width:66px;height:126px;border:5px solid #1d78b6;border-radius:10px;background:linear-gradient(90deg,#2d80b7,#bdefff 52%,#2d80b7)}
+.elev .panel{position:absolute;left:150px;top:78px;width:22px;height:54px;border-radius:9px;background:#dce6ec;border:3px solid #7b92a0}
+.elev .panel:before{content:"▲";position:absolute;left:3px;top:2px;color:#28b95f;font-size:14px}.elev .panel:after{content:"▼";position:absolute;left:3px;bottom:2px;color:#ff8a1d;font-size:14px}
+.elev .uparrow{position:absolute;left:102px;top:22px;background:#071d31;color:#28ff65;border-radius:5px;padding:1px 8px;font-weight:900}
+.boy{left:94px!important;top:108px!important;z-index:2}.boy:after{content:"";position:absolute;left:5px;top:12px;width:22px;height:4px;background:#1687e8;border-radius:6px}
+.slide:before{left:24px!important;top:32px!important;width:76px!important;height:132px!important;border-left:9px solid #247bc8!important;border-top:9px solid #247bc8!important;border-bottom:0!important;transform:none!important;background:transparent!important}
+.slide .platform{position:absolute;left:54px;top:30px;width:86px;height:40px;background:#4bc6b6;border:5px solid #1d78b6;border-radius:18px 18px 8px 8px}
+.slide .slideway{position:absolute;left:48px;top:66px;width:145px;height:102px;background:#ffc43b;border:7px solid #ed951c;border-radius:16px 16px 55px 55px;clip-path:polygon(26% 0,100% 0,72% 100%,0 100%)}
+.slide .dots{position:absolute;left:93px;top:82px;width:72px;height:72px;border-left:7px dotted #fff;border-radius:50%;transform:rotate(35deg);opacity:.9}
+.kid{left:128px!important;top:72px!important;z-index:2}.kid:after{content:"";position:absolute;left:-15px;top:8px;width:64px;height:4px;background:#1687e8;border-radius:5px;transform:rotate(18deg)}
+
+</style>
+</head>
+<body>
+<label class="tm"><input id="tm" type="checkbox"> 教师演示模式</label>
+<div class="wrap">
+  <div class="top"><div class="title"><h1>小智的平移迷宫</h1><p>实验、判断、路线规划：在互动中发现平移的秘密</p></div><div class="btns"><button class="ghost" onclick="go(cur-1)">上一步</button><button class="green" onclick="go(cur+1)">下一步</button><button class="orange" onclick="reset()">重置本关</button></div></div>
+  <div class="main">
+    <aside class="side"><div class="robot"><div class="ant"></div><div class="head"></div><div class="face"></div><div class="body"></div><div class="arm a1"></div><div class="arm a2"></div><div class="leg l1"></div><div class="leg l2"></div></div><div class="say" id="say">从“认识平移”开始，直接进入核心知识探究。</div><div class="nav" id="nav"></div></aside>
+    <section class="stage">
+      <section class="scene on" data-say="平移有两个重要线索：沿某一方向，移动一定距离。"><h2 class="h">认识<b>平移</b></h2><div class="grid2"><div class="card"><div class="area"><div class="sq" id="csq" style="left:90px;top:135px"></div><div class="sq ghostsq" style="left:370px;top:135px"></div><div class="arrow" style="left:178px;top:168px;width:178px"></div><span class="tag" style="position:absolute;left:104px;top:224px">起始位置</span><span class="tag" style="position:absolute;left:350px;top:224px">平移后的位置</span><span class="tag" style="position:absolute;left:225px;top:85px">方向：向右</span><span class="tag" style="position:absolute;left:235px;top:217px">距离：一段距离</span></div><div class="mv"><button onclick="concept()">慢速演示</button><button class="ghost" onclick="csq.style.transform=''">复位</button></div></div><div class="card"><p class="ks">像这样，一个物体沿某一方向移动一定距离，这样的运动叫做<b class="hot">平移</b>。</p><p class="ks">平移不是“随便动一动”，而是有方向、有距离的移动。</p><div class="fb">追问：只要物体移动了，就一定是平移吗？下一关用实验验证。</div></div></div></section>
+
+      <section class="scene" data-say="用控制变量的方法看一看：平移到底改变什么，不改变什么。"><h2 class="h">特点<b>实验室</b></h2><div class="grid2"><div class="card"><div class="trait"><div class="rect0"></div><div class="rect" id="rect"></div></div><div class="mv"><button onclick="trait('move')">只改位置</button><button class="orange" onclick="trait('shape')">改形状</button><button class="orange" onclick="trait('size')">改大小</button><button class="orange" onclick="trait('rot')">改方向</button></div></div><div class="card"><h3>实验记录</h3><div class="fb ks" id="trfb">点击按钮观察：哪一种变化符合平移？</div><p class="ks">结论：平移后，图形的<b class="ok">形状、大小、方向</b>不变，<b class="hot">位置</b>改变。</p></div></div></section>
+
+      <section class="scene" data-say="判断时不要只看它会不会动，要看形状、大小、方向有没有改变。"><h2 class="h">生活中的<b>平移</b></h2><div class="grid3" id="judge"></div><div class="card" style="margin-top:16px"><div class="grid2"><div><h3 class="ok">是平移</h3><div id="yes"></div></div><div><h3 class="bad">不是平移</h3><div id="no"></div></div></div><div class="fb" id="jfb">点击卡片判断，并说明理由。</div></div></section>
+
+      <section class="scene" data-say="用方向和距离控制小方块，让它到达目标位置。"><h2 class="h">方格<b>路线挑战</b></h2><div class="grid2"><div class="card"><div class="board" id="board"><div class="piece" id="piece"></div><div class="tar" id="tar"></div></div><div class="mv"><button onclick="moveGrid('up')">↑</button><button onclick="moveGrid('down')">↓</button><button onclick="moveGrid('left')">←</button><button onclick="moveGrid('right')">→</button><button class="green" onclick="replayGrid()">回放</button></div></div><div class="card"><h3>路线表达</h3><p class="ks">请让黑色正方形平移到红色正方形的位置。</p><div class="fb" id="gfb">记录：还没有开始移动。</div><div class="fb" id="sent">句式：我先向____平移____格，再向____平移____格。</div></div></div></section>
+
+      <section class="scene" data-say="能通过平移重合的图形，必须形状、大小、方向都相同。"><h2 class="h">小房子<b>重合挑战</b></h2><div class="card"><p class="ks">选择所有可以只通过平移互相重合的小房子。</p><div class="housegrid" id="houses"></div><div class="mv"><button class="green" onclick="checkH()">验证答案</button><button class="ghost" onclick="resetH()">重新选择</button></div><div class="fb" id="hfb">提示：平移不会改变方向，旋转或倒置的房子不能只靠平移重合。</div></div></section>
+
+      <section class="scene" data-say="只能上下左右平移，不能旋转，不能跳跃，也不能穿墙。"><h2 class="h">迷宫<b>正式开启</b></h2><div class="grid2"><div class="card"><div class="maze" id="maze"><div class="mp" id="mp"></div><div class="star" id="star">⭐</div></div><div class="mv"><button onclick="moveM('up')">↑</button><button onclick="moveM('down')">↓</button><button onclick="moveM('left')">←</button><button onclick="moveM('right')">→</button><button class="green" onclick="demoMaze()">分步演示</button></div></div><div class="card"><h3>挑战规则</h3><p class="ks">小方块只能通过平移移动。目标是到达星星出口。</p><div class="fb" id="mfb">尝试规划路线，系统会记录你的方向和距离。</div></div></div></section>
+
+      <section class="scene" data-say="生活中也有平移。整体平移时，建筑的位置变了，形状、方向和结构没有变。"><h2 class="h">数学走进<b>生活</b></h2><div class="grid2"><div class="build"><div class="rail"></div><div class="bld ghost"><i class="p p1"></i><i class="p p2"></i><i class="p p3"></i></div><div class="bld" id="bld"><i class="p p1"></i><i class="p p2"></i><i class="p p3"></i></div><div class="ruler">整体平移 66.4 米</div></div><div class="card"><h3>工程演示</h3><p class="ks">观察原位置虚影和新位置实物，比较哪些变了，哪些不变。</p><button class="green" onclick="bldDemo()">开始平移演示</button><div class="fb" id="bfb">建筑沿直线轨道整体移动。</div></div></div></section>
+
+      <section class="scene" data-say="恭喜通关！现在用一句话总结平移的秘密。"><h2 class="h">通关<b>总结</b></h2><div class="card"><p class="ks" style="font-size:26px">平移是物体沿某一方向移动一定距离。平移后，物体的<span class="blank" id="b1">　</span>、<span class="blank" id="b2">　</span>、<span class="blank" id="b3">　</span>不变，<span class="blank" id="b4">　</span>改变。</p><button class="green" onclick="summary()">揭示答案</button></div><div class="grid3" style="margin-top:16px"><div class="card"><h3>方向</h3><p class="ks">先确定向哪里平移。</p></div><div class="card"><h3>距离</h3><p class="ks">再确定平移几格或多远。</p></div><div class="card"><h3>次数</h3><p class="ks">最后说清每一次平移。</p></div></div></section>
+    </section>
+  </div>
+</div>
+<script>
+const names=["认识平移","特点实验室","生活判断","方格路线","找相同房子","迷宫闯关","建筑平移","通关总结"];let cur=0;
+function initNav(){nav.innerHTML=names.map((n,i)=>`<button onclick="go(${i})">${i+1}. ${n}</button>`).join("");mark()}function mark(){[...nav.children].forEach((b,i)=>b.classList.toggle("on",i===cur))}
+function go(i){let s=[...document.querySelectorAll(".scene")];if(i<0||i>=s.length)return;s[cur].classList.remove("on");cur=i;s[cur].classList.add("on");say.textContent=s[cur].dataset.say;mark();if(tm.checked)setTimeout(()=>auto(cur),350)}
+function auto(i){if(i==0)concept();if(i==1)trait("move");if(i==5)demoMaze();if(i==6)bldDemo()}
+function reset(){
+  if(cur==0)csq.style.transform="";
+  if(cur==1)trait("reset");
+  if(cur==2)resetJ();
+  if(cur==3)resetGrid();
+  if(cur==4)resetH();
+  if(cur==5)resetMaze();
+  if(cur==6){bld.style.left="110px";bfb.textContent="建筑沿直线轨道整体移动。"}
+  if(cur==7)["b1","b2","b3","b4"].forEach(id=>document.getElementById(id).textContent="　")
+}
+function observe(t){if(t=="e"){boy.style.transform="translateY(-65px)";setTimeout(()=>boy.style.transform="",1100);obsfb.textContent="电梯上下移动：位置变了，形状、大小、方向没有变。"}else{kid.style.transform="translate(-58px,58px)";setTimeout(()=>kid.style.transform="",1100);obsfb.textContent="小朋友沿滑梯方向移动：位置变了，形状和大小没有变。"}}
+function obsAns(ok){obsfb.innerHTML=ok?"<span class='ok'>正确！</span>平移最明显的变化是位置改变。":"<span class='bad'>再想一想：</span>标准平移中，形状、大小、方向不改变。"}
+function wrongMotion(){boy.style.transform="scale(1.3) rotate(12deg)";kid.style.transform="rotate(45deg)";obsfb.innerHTML="<span class='hot'>错误演示：</span>如果大小或方向改变，就不是标准平移。"}
+function concept(){csq.style.transform="translateX(280px)"}
+function trait(t){rect.style.clipPath="";rect.style.width="130px";rect.style.height="72px";if(t=="reset"){rect.style.transform="";trfb.textContent="点击按钮观察：哪一种变化符合平移？";return}if(t=="move"){rect.style.transform="translateX(260px)";trfb.innerHTML="<span class='ok'>符合平移。</span>只改变位置。"}if(t=="shape"){rect.style.transform="translateX(260px)";rect.style.clipPath="polygon(15% 0,100% 0,82% 100%,0 100%)";trfb.innerHTML="<span class='bad'>不符合。</span>形状变了。"}if(t=="size"){rect.style.transform="translateX(260px)";rect.style.width="180px";rect.style.height="100px";trfb.innerHTML="<span class='bad'>不符合。</span>大小变了。"}if(t=="rot"){rect.style.transform="translateX(260px) rotate(35deg)";trfb.innerHTML="<span class='bad'>不符合。</span>方向变了。"}}
+const items=[["推拉窗","window",1,"左右直线移动，形状、大小、方向不变。"],["抽屉","drawer",1,"直线拉出，位置改变，形状大小方向不变。"],["小火车","train",1,"沿轨道前进时，可看作整体平移。"],["升旗","flag",1,"旗帜沿旗杆上下移动。"],["风车","windmill",0,"风车在转动，方向不断改变。"],["旋转木马","carousel",0,"绕中心旋转，方向发生改变。"]];let jd={};
+function initJ(){judge.innerHTML=items.map((it,i)=>`<div class="jcard"><div class="icon ${it[1]}"></div><h3>${it[0]}</h3><div><button onclick="judgeIt(${i},1)">是平移</button> <button class="orange" onclick="judgeIt(${i},0)">不是</button></div></div>`).join("")}
+function judgeIt(i,a){let it=items[i],box=it[2]?yes:no;if(a==it[2]){jfb.innerHTML="<span class='ok'>判断正确：</span>"+it[3];if(!jd[it[0]]){box.innerHTML+=`<span class="tag">${it[2]?"✅":"❌"} ${it[0]}</span> `;jd[it[0]]=1}}else jfb.innerHTML="<span class='bad'>再观察：</span>"+it[3]}
+function resetJ(){jd={};yes.innerHTML="";no.innerHTML="";jfb.textContent="点击卡片判断，并说明理由。"}
+let gp={x:1,y:4},gt={x:7,y:2},gm=[];
+function cell(){return board.getBoundingClientRect().width/10}function pos(el,x,y){let c=cell();el.style.left=x*c+7+"px";el.style.top=y*c+7+"px"}
+function updG(){pos(piece,gp.x,gp.y);pos(tar,gt.x,gt.y)}function moveGrid(d){let o={...gp};if(d=="up"&&gp.y>0)gp.y--;if(d=="down"&&gp.y<6)gp.y++;if(d=="left"&&gp.x>0)gp.x--;if(d=="right"&&gp.x<9)gp.x++;if(o.x!=gp.x||o.y!=gp.y){gm.push(d);updG();gtext()}}
+function cmp(a){let z={up:"上",down:"下",left:"左",right:"右"},r=[];a.forEach(d=>{let l=r[r.length-1];if(l&&l.d==d)l.n++;else r.push({d,n:1})});return r.map(v=>"向"+z[v.d]+"平移"+v.n+"格")}
+function gtext(){let p=cmp(gm);gfb.textContent="记录："+(p.join("，")||"还没有开始移动。");sent.textContent="表达："+(p.length?"我先"+p.join("，再")+"。":"我先向____平移____格，再向____平移____格。");if(gp.x==gt.x&&gp.y==gt.y)gfb.innerHTML="<span class='ok'>到达目标！</span>方法可以不唯一，结果可以相同。"}
+function resetGrid(){gp={x:1,y:4};gm=[];updG();gtext()}function replayGrid(){let s=[...gm];resetGrid();s.forEach((d,i)=>setTimeout(()=>moveGrid(d),330*i))}
+let hs=[[1,"#e84430",1,""],[2,"#e84430",1,""],[3,"#e84430",1,""],[4,"#1687e8",0,"rot90"],[5,"#e84430",1,""],[6,"#1687e8",0,"rot180"]],sel=new Set();
+function initH(){houses.innerHTML=hs.map(h=>`<div class="house ${h[3]}" style="--roof:${h[1]}" data-n="${h[0]}" onclick="togH(${h[0]},this)"><span class="num">${h[0]}</span><span class="door"></span></div>`).join("")}
+function togH(n,e){sel.has(n)?(sel.delete(n),e.classList.remove("sel")):(sel.add(n),e.classList.add("sel"))}
+function checkH(){let ok=1;hs.forEach(h=>{let e=document.querySelector(`.house[data-n="${h[0]}"]`),right=!!h[2],has=sel.has(h[0]);e.classList.toggle("wrong",right!=has);if(right!=has)ok=0});hfb.innerHTML=ok?"<span class='ok'>正确！</span>形状、大小、方向相同，可以通过平移重合。":"<span class='bad'>再检查方向。</span>侧着或倒着的房子不能只靠平移重合。"}
+function resetH(){sel.clear();document.querySelectorAll(".house").forEach(e=>e.classList.remove("sel","wrong"));hfb.textContent="提示：平移不会改变方向，旋转或倒置的房子不能只靠平移重合。"}
+let mpos={x:0,y:0},goal={x:10,y:6},mm=[];const walls=[[2,0,1,4],[4,1,4,1],[8,1,1,3],[1,4,4,1],[6,3,1,3],[3,6,5,1]];
+function initM(){walls.forEach(w=>{let e=document.createElement("div");e.className="wall";e.style.left=`calc(${w[0]} * var(--m) + 4px)`;e.style.top=`calc(${w[1]} * var(--m) + 4px)`;e.style.width=`calc(${w[2]} * var(--m) - 8px)`;e.style.height=`calc(${w[3]} * var(--m) - 8px)`;maze.appendChild(e)});resetMaze()}
+function mcell(){return maze.getBoundingClientRect().width/12}function block(x,y){return x<0||x>11||y<0||y>7||walls.some(w=>x>=w[0]&&x<w[0]+w[2]&&y>=w[1]&&y<w[1]+w[3])}
+function updM(){let c=mcell();mp.style.left=mpos.x*c+6+"px";mp.style.top=mpos.y*c+6+"px";star.style.left=goal.x*c+2+"px";star.style.top=goal.y*c-2+"px"}
+function moveM(d){let n={...mpos};if(d=="up")n.y--;if(d=="down")n.y++;if(d=="left")n.x--;if(d=="right")n.x++;if(block(n.x,n.y)){mfb.innerHTML="<span class='bad'>不能这样走：</span>平移不能穿墙，也不能跳跃。";return}mpos=n;mm.push(d);updM();let c=mcell(),dot=document.createElement("div");dot.className="dot";dot.style.left=mpos.x*c+c/2-6+"px";dot.style.top=mpos.y*c+c/2-6+"px";maze.appendChild(dot);mfb.textContent="路线："+cmp(mm).join("，");if(mpos.x==goal.x&&mpos.y==goal.y)mfb.innerHTML="<span class='ok'>通关！</span>你能用完整的话说出路线。"}
+function resetMaze(){mpos={x:0,y:0};mm=[];document.querySelectorAll(".dot").forEach(e=>e.remove());updM();mfb.textContent="尝试规划路线，系统会记录你的方向和距离。"}
+function demoMaze(){let r=["right","right","right","right","right","right","right","down","down","right","right","down","down","down","right","right"];resetMaze();r.forEach((d,i)=>setTimeout(()=>moveM(d),260*i))}
+function bldDemo(){bld.style.left="620px";bfb.innerHTML="<span class='ok'>整体平移：</span>位置改变，形状、大小、方向和结构保持不变。"}
+function summary(){b1.textContent="形状";b2.textContent="大小";b3.textContent="方向";b4.textContent="位置"}
+initNav();initJ();initH();setTimeout(()=>{updG();initM()},80);window.onresize=()=>{updG();updM()}
+
+/* v2升级：随机位置与第二关增强 */
+(function upgradeV2(){
+  // 第六关：增加随机位置按钮
+  const gridPanel = document.querySelector('#board')?.nextElementSibling;
+  if(gridPanel && !gridPanel.querySelector('[data-v2="gridRandom"]')){
+    gridPanel.insertAdjacentHTML('beforeend',
+      '<button class="orange" data-v2="gridRandom" onclick="randomGrid()">随机位置</button><button class="ghost" onclick="randomGrid()">重置随机位置</button>');
+  }
+
+  // 第八关：增加随机起点/出口按钮
+  const mazePanel = document.querySelector('#maze')?.nextElementSibling;
+  if(mazePanel && !mazePanel.querySelector('[data-v2="mazeRandom"]')){
+    mazePanel.insertAdjacentHTML('beforeend',
+      '<button class="orange" data-v2="mazeRandom" onclick="randomMaze()">随机位置</button><button class="ghost" onclick="randomMaze()">重置随机位置</button>');
+  }
+})();
+
+
+// 第六关：随机黑色起点与红色目标点
+let gridStart={...gp};
+resetGrid=function(){
+  gp={...gridStart};
+  gm=[];
+  updG();
+  gtext();
+};
+function randomGrid(){
+  let sx,sy,tx,ty;
+  do{
+    sx=Math.floor(Math.random()*10); sy=Math.floor(Math.random()*7);
+    tx=Math.floor(Math.random()*10); ty=Math.floor(Math.random()*7);
+  }while(Math.abs(sx-tx)+Math.abs(sy-ty)<3);
+  gridStart={x:sx,y:sy};
+  gp={...gridStart};
+  gt={x:tx,y:ty};
+  gm=[];
+  updG();
+  gfb.innerHTML="<span class='hot'>已生成随机起点和终点。</span>请观察方向和距离，规划平移路线。";
+  sent.textContent="句式：我先向____平移____格，再向____平移____格。";
+}
+
+// 第八关：随机迷宫起点与出口，保证可达
+let mazeStart={...mpos};
+function freeCells(){
+  let a=[];
+  for(let y=0;y<8;y++)for(let x=0;x<12;x++)if(!block(x,y))a.push({x,y});
+  return a;
+}
+function reachable(a,b){
+  let q=[a],seen=new Set([a.x+","+a.y]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(q.length){
+    let p=q.shift();
+    if(p.x==b.x&&p.y==b.y)return true;
+    for(let d of dirs){
+      let n={x:p.x+d[0],y:p.y+d[1]},k=n.x+","+n.y;
+      if(!block(n.x,n.y)&&!seen.has(k)){seen.add(k);q.push(n);}
+    }
+  }
+  return false;
+}
+resetMaze=function(){
+  mpos={...mazeStart};
+  mm=[];
+  document.querySelectorAll(".dot").forEach(e=>e.remove());
+  updM();
+  mfb.textContent="尝试规划路线，系统会记录你的方向和距离。";
+};
+function randomMaze(){
+  let cells=freeCells(),s,t,tries=0;
+  do{
+    s=cells[Math.floor(Math.random()*cells.length)];
+    t=cells[Math.floor(Math.random()*cells.length)];
+    tries++;
+  }while((Math.abs(s.x-t.x)+Math.abs(s.y-t.y)<6||!reachable(s,t))&&tries<500);
+  mazeStart={...s};
+  mpos={...s};
+  goal={...t};
+  mm=[];
+  document.querySelectorAll(".dot").forEach(e=>e.remove());
+  updM();
+  mfb.innerHTML="<span class='hot'>已生成随机起点和出口。</span>请用平移规则规划路线，不能穿墙。";
+}
+demoMaze=function(){
+  let r=["right","right","right","right","right","right","right","down","down","right","right","down","down","down","right","right"];
+  mazeStart={x:0,y:0};
+  mpos={x:0,y:0};
+  goal={x:10,y:6};
+  resetMaze();
+  r.forEach((d,i)=>setTimeout(()=>moveM(d),260*i));
+};
+
+</script>
+</body>
+</html>
